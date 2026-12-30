@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>GHUMAR BAZAR — আপনার পাড়ার অনলাইন বাজার</title>
+<style>
+:root{--blue:#2874f0;--yellow:#ffe500;--ink:#172337;--muted:#6b7280;--bg:#f1f3f6}
+*{box-sizing:border-box}body{margin:0;font-family:Arial,"Noto Sans Bengali",sans-serif;background:var(--bg);color:var(--ink)}
+header{background:var(--blue);color:white;padding:12px 4%;position:sticky;top:0;z-index:5;box-shadow:0 2px 8px #0002}
+.top{display:flex;align-items:center;gap:18px;max-width:1200px;margin:auto}.brand{font-weight:900;font-size:22px;white-space:nowrap}.brand small{display:block;font-size:11px;color:#e8efff;font-weight:400}
+.search{flex:1;display:flex}.search input{width:100%;padding:12px;border:0;border-radius:4px 0 0 4px;font-size:15px;outline:none}.search button{border:0;background:var(--yellow);padding:0 16px;border-radius:0 4px 4px 0;font-weight:bold;cursor:pointer}.cartbtn{background:white;color:var(--blue);border:0;border-radius:4px;padding:11px 15px;font-weight:bold;cursor:pointer;white-space:nowrap}
+.wrap{max-width:1200px;margin:18px auto;padding:0 14px}.hero{background:linear-gradient(110deg,#e6f0ff,#fff);border-radius:10px;padding:28px;display:flex;justify-content:space-between;align-items:center;gap:16px}.hero h1{margin:0 0 8px;font-size:clamp(24px,4vw,38px)}.hero p{margin:0;color:#46566f}.hero .tag{background:#fff;border-radius:12px;padding:12px 16px;font-weight:bold;color:var(--blue)}
+.categories{display:flex;gap:10px;overflow:auto;margin:16px 0}.cat{border:0;background:white;padding:12px 18px;border-radius:8px;white-space:nowrap;cursor:pointer;font-weight:600}.cat.active{background:var(--blue);color:white}
+.section{background:white;border-radius:9px;padding:18px;margin-top:14px}.sectionhead{display:flex;justify-content:space-between;align-items:center;gap:10px}.section h2{font-size:20px;margin:0}.hint{font-size:12px;color:var(--muted)}
+.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-top:16px}.product{border:1px solid #edf0f4;border-radius:8px;padding:12px;text-align:center;display:flex;flex-direction:column;align-items:center}.pic{height:112px;width:100%;display:grid;place-items:center;background:#f8fafc;border-radius:6px;font-size:55px}.product h3{font-size:15px;margin:10px 0 4px}.price{font-weight:bold;font-size:17px}.unit{font-size:12px;color:var(--muted);margin:3px}.add{margin-top:9px;background:var(--blue);color:white;border:0;padding:9px 15px;border-radius:5px;font-weight:bold;cursor:pointer;width:100%}
+.cartpanel{display:none}.cartpanel.show{display:block}.cartline{display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #eee;padding:10px 0;gap:10px}.qty button{border:1px solid #ddd;background:white;border-radius:4px;padding:4px 9px;cursor:pointer}.checkout{margin-top:14px;display:grid;gap:9px}.checkout input,.checkout textarea{padding:11px;border:1px solid #ccd2dc;border-radius:5px;font:inherit;width:100%}.wa{background:#159447;color:white;border:0;padding:12px;border-radius:5px;font-weight:bold;cursor:pointer}
+footer{text-align:center;color:#657084;font-size:13px;padding:25px 12px}
+@media(max-width:700px){.top{flex-wrap:wrap;gap:9px}.brand{font-size:19px}.search{order:3;flex-basis:100%}.grid{grid-template-columns:repeat(2,1fr)}.hero{padding:20px}.hero .tag{display:none}}
+</style>
+</head>
+<body>
+<header><div class="top">
+ <div class="brand">🛒 GHUMAR BAZAR<small>আপনার পাড়ার অনলাইন বাজার</small></div>
+ <div class="search"><input id="search" placeholder="আপনি কী খুঁজছেন? যেমন চাল, ডাল, তেল"><button onclick="render()">খুঁজুন</button></div>
+ <button class="cartbtn" onclick="toggleCart()">🛍️ কার্ট (<span id="count">0</span>)</button>
+</div></header>
+<main class="wrap">
+ <section class="hero"><div><h1>বাজার এখন আপনার হাতেই!</h1><p>গুমা ও হাবড়া এলাকায় নিত্যপ্রয়োজনীয় জিনিস অর্ডার করুন।</p></div><div class="tag">🛵 বাড়িতে ডেলিভারি</div></section>
+ <nav class="categories" id="cats"></nav>
+ <section class="section"><div class="sectionhead"><h2>আজকের বাজার</h2><span class="hint">নমুনা পণ্য ও দাম — নিজের দাম বসিয়ে নেবেন</span></div><div class="grid" id="products"></div></section>
+ <section class="section cartpanel" id="cart"><div class="sectionhead"><h2>আপনার কার্ট</h2><button onclick="toggleCart()" style="border:0;background:none;color:#2874f0;cursor:pointer">পণ্য দেখুন</button></div><div id="cartitems"></div><h3>মোট: ₹<span id="total">0</span></h3>
+ <div class="checkout"><h3>ডেলিভারির তথ্য</h3><input id="customer" placeholder="আপনার নাম"><input id="phone" placeholder="মোবাইল নম্বর" inputmode="tel"><textarea id="address" rows="2" placeholder="সম্পূর্ণ ঠিকানা (গুমা / হাবড়া)"></textarea><input id="wa" value="917812035665" placeholder="দোকানের WhatsApp নম্বর (দেশের কোডসহ)"><button class="wa" onclick="order()">WhatsApp-এ অর্ডার পাঠান</button><span class="hint">WhatsApp নম্বর বসালে অর্ডারের তালিকা সেই নম্বরে পাঠানো হবে।</span></div></section>
+</main>
+<footer>© GHUMAR BAZAR · গুমা ও হাবড়া · আপনার পাড়ার বাজার</footer>
+<script>
+const data=[
+ {id:1,n:"আতপ চাল",p:55,u:"প্রতি কেজি",e:"🍚",c:"মুদি"},
+ {id:2,n:"মসুর ডাল",p:110,u:"প্রতি কেজি",e:"🫘",c:"মুদি"},
+ {id:3,n:"সরিষার তেল",p:160,u:"প্রতি লিটার",e:"🫙",c:"মুদি"},
+ {id:4,n:"আলু",p:25,u:"প্রতি কেজি",e:"🥔",c:"সবজি"},
+ {id:5,n:"পেঁয়াজ",p:35,u:"প্রতি কেজি",e:"🧅",c:"সবজি"},
+ {id:6,n:"টমেটো",p:40,u:"প্রতি কেজি",e:"🍅",c:"সবজি"},
+ {id:7,n:"কলা",p:50,u:"প্রতি ডজন",e:"🍌",c:"ফল"},
+ {id:8,n:"আপেল",p:180,u:"প্রতি কেজি",e:"🍎",c:"ফল"},
+ {id:9,n:"সাবান",p:35,u:"প্রতি পিস",e:"🧼",c:"ঘরোয়া"},
+ {id:10,n:"বিস্কুট",p:20,u:"প্রতি প্যাকেট",e:"🍪",c:"ঘরোয়া"},
+ {id:11,n:"ডিম",p:7,u:"প্রতি পিস",e:"🥚",c:"ঘরোয়া"},
+ {id:12,n:"দুধ",p:30,u:"প্রতি প্যাকেট",e:"🥛",c:"ঘরোয়া"}
+];
+let category="সব", cart={};
+function categories(){let names=["সব","মুদি","সবজি","ফল","ঘরোয়া"];document.getElementById("cats").innerHTML=names.map(x=>`<button class="cat ${x===category?'active':''}" onclick="category='${x}';categories();render()">${x==="সব"?"সব পণ্য":x}</button>`).join("")}
+function render(){let q=document.getElementById("search").value.trim().toLowerCase();let list=data.filter(x=>(category==="সব"||x.c===category)&&x.n.toLowerCase().includes(q));document.getElementById("products").innerHTML=list.map(x=>`<article class="product"><div class="pic">${x.e}</div><h3>${x.n}</h3><div class="price">₹${x.p}</div><div class="unit">${x.u}</div><button class="add" onclick="add(${x.id})">কার্টে যোগ করুন</button></article>`).join("")||"<p>কোনও পণ্য পাওয়া যায়নি।</p>"}
+function add(id){cart[id]=(cart[id]||0)+1;update()}
+function change(id,d){cart[id]=(cart[id]||0)+d;if(cart[id]<=0)delete cart[id];update()}
+function update(){let count=Object.values(cart).reduce((a,b)=>a+b,0),total=0;document.getElementById("count").textContent=count;document.getElementById("cartitems").innerHTML=Object.entries(cart).map(([id,q])=>{let x=data.find(y=>y.id==id);total+=x.p*q;return `<div class="cartline"><span>${x.e} ${x.n}<br><small>₹${x.p} × ${q}</small></span><span class="qty"><button onclick="change(${id},-1)">−</button> ${q} <button onclick="change(${id},1)">+</button></span><b>₹${x.p*q}</b></div>`}).join("")||"<p>কার্টে এখনও কোনও পণ্য যোগ করা হয়নি।</p>";document.getElementById("total").textContent=total}
+function toggleCart(){document.getElementById("cart").classList.toggle("show");document.getElementById("cart").scrollIntoView({behavior:"smooth",block:"start"})}
+function order(){let entries=Object.entries(cart);if(!entries.length){alert("আগে কার্টে পণ্য যোগ করুন।");return}let name=document.getElementById("customer").value.trim(),phone=document.getElementById("phone").value.trim(),address=document.getElementById("address").value.trim(),wa="917812035665";if(!name||!phone||!address){alert("নাম, মোবাইল ও ঠিকানা পূরণ করুন।");return}let total=0,lines=entries.map(([id,q])=>{let x=data.find(y=>y.id==id);total+=x.p*q;return `${x.n} — ${q} × ₹${x.p} = ₹${q*x.p}`}).join("\n");let msg=`GHUMAR BAZAR-এ নতুন অর্ডার\nনাম: ${name}\nমোবাইল: ${phone}\nঠিকানা: ${address}\n\nপণ্য:\n${lines}\n\nমোট: ₹${total}`;window.open(`https://wa.me/${wa}?text=${encodeURIComponent(msg)}`,"_blank")}
+categories();render();update();
+</script>
+</body></html>
